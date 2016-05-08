@@ -1,3 +1,4 @@
+import imp
 import os
 from six.moves.urllib.parse import urljoin
 from fnmatch import fnmatch
