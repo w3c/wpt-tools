@@ -103,6 +103,12 @@ class SourceFile(object):
         return self.type_flag == "manual"
 
     @property
+    def name_is_multi_global(self):
+        """Check if the file name matches the conditions for the file to
+        be a multi-global js test file"""
+        return "any" in self.meta_flags and self.ext == ".js"
+
+    @property
     def name_is_worker(self):
         """Check if the file name matches the conditions for the file to
         be a worker js test file"""
@@ -295,6 +301,12 @@ class SourceFile(object):
 
         elif self.name_is_manual:
             rv = [ManualTest(self, self.url)]
+
+        elif self.name_is_multi_global:
+            rv = [
+                TestharnessTest(self, self.url.replace(".any.js", ".any.html")),
+                TestharnessTest(self, self.url.replace(".any.js", ".any.worker")),
+            ]
 
         elif self.name_is_worker:
             rv = [TestharnessTest(self, self.url[:-3])]
