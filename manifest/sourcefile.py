@@ -18,6 +18,15 @@ from .utils import rel_path_to_url, is_blacklisted, ContextManagerStringIO, cach
 
 wd_pattern = "*.py"
 
+def replace_end(s, old, new):
+    """
+    Given a string `s` that ends with `old`, replace that occurrence of `old`
+    with `new`.
+    """
+    assert s.endswith(old)
+    return s[:-len(old)] + new
+
+
 class SourceFile(object):
     parsers = {"html":lambda x:html5lib.parse(x, treebuilder="etree"),
                "xhtml":ElementTree.parse,
@@ -304,12 +313,12 @@ class SourceFile(object):
 
         elif self.name_is_multi_global:
             rv = [
-                TestharnessTest(self, self.url.replace(".any.js", ".any.html")),
-                TestharnessTest(self, self.url.replace(".any.js", ".any.worker")),
+                TestharnessTest(self, replace_end(self.url, ".any.js", ".any.html")),
+                TestharnessTest(self, replace_end(self.url, ".any.js", ".any.worker")),
             ]
 
         elif self.name_is_worker:
-            rv = [TestharnessTest(self, self.url[:-3])]
+            rv = [TestharnessTest(self, replace_end(self.url, ".worker.js", ".worker"))]
 
         elif self.name_is_webdriver:
             rv = [WebdriverSpecTest(self, self.url)]

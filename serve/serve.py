@@ -23,6 +23,15 @@ from mod_pywebsocket import standalone as pywebsocket
 
 repo_root = localpaths.repo_root
 
+def replace_end(s, old, new):
+    """
+    Given a string `s` that ends with `old`, replace that occurrence of `old`
+    with `new`.
+    """
+    assert s.endswith(old)
+    return s[:-len(old)] + new
+
+
 class WorkersHandler(object):
     def __init__(self):
         self.handler = handlers.handler(self.handle_request)
@@ -31,7 +40,7 @@ class WorkersHandler(object):
         return self.handler(request, response)
 
     def handle_request(self, request, response):
-        worker_path = request.url_parts.path.replace(".worker", ".worker.js")
+        worker_path = replace_end(request.url_parts.path, ".worker", ".worker.js")
         return """<!doctype html>
 <meta charset=utf-8>
 <script src="/resources/testharness.js"></script>
@@ -51,7 +60,7 @@ class AnyHtmlHandler(object):
         return self.handler(request, response)
 
     def handle_request(self, request, response):
-        test_path = request.url_parts.path.replace(".any.html", ".any.js")
+        test_path = replace_end(request.url_parts.path, ".any.html", ".any.js")
         return """\
 <!doctype html>
 <meta charset=utf-8>
@@ -76,7 +85,7 @@ class AnyWorkerHandler(object):
         return self.handler(request, response)
 
     def handle_request(self, request, response):
-        test_path = request.url_parts.path.replace(".any.worker.js", ".any.js")
+        test_path = replace_end(request.url_parts.path, ".any.worker.js", ".any.js")
         return """\
 self.GLOBAL = {
   isWindow: function() { return false; },
