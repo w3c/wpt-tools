@@ -275,6 +275,15 @@ def check_python_ast(repo_root, path, f):
             errors.append((checker.error, checker.description, path, lineno))
     return errors
 
+
+def check_file_contents(repo_root, path, f):
+    errors = []
+    for file_fn in [check_regexp_line, check_parsed, check_python_ast]:
+        errors.extend(file_fn(repo_root, path, f))
+        f.seek(0)
+    return errors
+
+
 def output_errors_text(errors):
     for error_type, description, path, line_number in errors:
         pos_string = path
@@ -343,10 +352,8 @@ def lint(repo_root, paths, output_json):
 
         if not os.path.isdir(abs_path):
             with open(abs_path) as f:
-                for file_fn in file_lints:
-                    errors = file_fn(repo_root, path, f)
-                    last = process_errors(path, errors) or last
-                    f.seek(0)
+                errors = check_file_contents(repo_root, path, f)
+                last = process_errors(path, errors) or last
 
     if not output_json:
         output_error_count(error_count)
@@ -355,7 +362,6 @@ def lint(repo_root, paths, output_json):
     return sum(error_count.itervalues())
 
 path_lints = [check_path_length]
-file_lints = [check_regexp_line, check_parsed, check_python_ast]
 
 if __name__ == "__main__":
     error_count = main()
