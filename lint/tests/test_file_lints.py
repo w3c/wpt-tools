@@ -114,3 +114,22 @@ def test_print_function():
             ]
         else:
             assert errors == []
+
+
+def test_open_mode():
+    code = b"""
+def first():
+    return open("test.png")
+
+def second():
+    return file("test.png")
+"""
+    errors = check_file_contents("", "test.py", six.BytesIO(code))
+
+    message = ("File opened without providing an explicit mode (note: binary " +
+               "files must be read with 'b' in the mode flags)")
+
+    assert errors == [
+        ("OPEN-NO-MODE", message, "test.py", 3),
+        ("OPEN-NO-MODE", message, "test.py", 6),
+    ]
