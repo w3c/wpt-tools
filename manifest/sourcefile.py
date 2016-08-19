@@ -338,7 +338,7 @@ class SourceFile(object):
         CSS WG-style manual test"""
         if not self.root:
             return None
-        return bool(self.css_flags & {"animated", "font", "interact", "paged", "speech", "userstyle"})
+        return bool(self.css_flags & {"animated", "font", "history", "interact", "paged", "speech", "userstyle"})
 
     def manifest_items(self):
         """List of manifest items corresponding to the file. There is typically one
