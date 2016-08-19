@@ -317,7 +317,7 @@ class SourceFile(object):
     @cached_property
     def css_flag_nodes(self):
         """List of ElementTree Elements corresponding to nodes representing a
-        to a flag <meta>"""
+        flag <meta>"""
         if not self.root:
             return []
         return self.root.findall(".//{http://www.w3.org/1999/xhtml}meta[@name='flags']")
@@ -338,6 +338,7 @@ class SourceFile(object):
         CSS WG-style manual test"""
         if not self.root:
             return None
+        # return True if the intersection between the two sets is non-empty
         return bool(self.css_flags & {"animated", "font", "history", "interact", "paged", "speech", "userstyle"})
 
     def manifest_items(self):
