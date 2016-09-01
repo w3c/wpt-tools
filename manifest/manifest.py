@@ -30,10 +30,15 @@ class Manifest(object):
         # reftest nodes arranged as {path: set(manifest_items)}
         self.reftest_nodes = defaultdict(set)
         self.reftest_nodes_by_url = {}
+        # flag whether we need to update_reftests
+        self._reftest_dirty = False
 
     def _included_items(self, include_types=None):
         if include_types is None:
             include_types = item_types
+
+        if "reftest" in item_types and self._reftest_dirty:
+            self.update_reftests()
 
         for item_type in include_types:
             paths = self._data[item_type].copy()
@@ -59,6 +64,7 @@ class Manifest(object):
             return
 
         if isinstance(item, RefTest):
+            self._reftest_dirty = True
             self.reftest_nodes[item.path].add(item)
             self.reftest_nodes_by_url[item.url] = item
         else:
@@ -67,6 +73,8 @@ class Manifest(object):
         item.manifest = self
 
     def _add(self, item):
+        if isinstance(item, RefTest):
+            self._reftest_dirty = True
         self._data[item.item_type][item.path].add(item)
 
     def extend(self, items):
@@ -76,6 +84,8 @@ class Manifest(object):
     def remove_path(self, path):
         for item_type in item_types:
             if path in self._data[item_type]:
+                if item_type == "reftest":
+                    self._reftest_dirty = True
                 del self._data[item_type][path]
 
     def itertypes(self, *types):
@@ -96,6 +106,9 @@ class Manifest(object):
         raise KeyError
 
     def get_reference(self, url):
+        if self._reftest_dirty:
+            self.update_reftests()
+
         if url in self.local_changes.reftest_nodes_by_url:
             return self.local_changes.reftest_nodes_by_url[url]
 
@@ -105,6 +118,9 @@ class Manifest(object):
         return None
 
     def _committed_with_path(self, rel_path):
+        if self._reftest_dirty:
+            self.update_reftests()
+
         rv = set()
 
         for paths_items in self._data.itervalues():
@@ -116,6 +132,9 @@ class Manifest(object):
         return rv
 
     def _committed_paths(self):
+        if self._reftest_dirty:
+            self.update_reftests()
+
         rv = set()
         for paths_items in self._data.itervalues():
             rv |= set(paths_items.keys())
@@ -166,8 +185,6 @@ class Manifest(object):
             for path in self._committed_paths() - local_paths:
                 self.local_changes.add_deleted(path)
 
-        self.update_reftests()
-
         if new_rev is not None:
             self.rev = new_rev
         self.url_base = url_base
@@ -199,6 +216,8 @@ class Manifest(object):
             for item in source:
                 target[item.path].add(item)
 
+        self._reftest_dirty = False
+
     def compute_reftests(self, reftest_nodes):
         """Given a set of reftest_nodes, return a set of all the nodes that are top-level
         tests i.e. don't have any incoming reference links."""
@@ -220,6 +239,9 @@ class Manifest(object):
         return reftests
 
     def to_json(self):
+        if self._reftest_dirty:
+            self.update_reftests()
+
         out_items = {
             item_type: sorted(
                 test.to_json()
@@ -280,7 +302,7 @@ class Manifest(object):
                                                     tests_root,
                                                     obj["local_changes"],
                                                     source_files=source_files)
-        self.update_reftests()
+        self._reftest_dirty = True
         return self
 
 
@@ -298,6 +320,7 @@ class LocalChanges(object):
             return
 
         if isinstance(item, RefTest):
+            self.manifest._reftest_dirty = True
             self.reftest_nodes[item.path].add(item)
             self.reftest_nodes_by_url[item.url] = item
         else:
@@ -306,6 +329,9 @@ class LocalChanges(object):
         item.manifest = self.manifest
 
     def _add(self, item):
+        if isinstance(item, RefTest):
+            self.manifest._reftest_dirty = True
+
         self._data[item.item_type][item.path].add(item)
 
     def extend(self, items):
@@ -319,6 +345,9 @@ class LocalChanges(object):
         return path in self._deleted
 
     def itertypes(self, *types):
+        if self.manifest._reftest_dirty:
+            self.manifest.update_reftests()
+
         for item_type in types:
             yield item_type, self._data[item_type]
 
@@ -331,9 +360,15 @@ class LocalChanges(object):
             yield item
 
     def __getitem__(self, item_type):
+        if item_type == "reftest" and self.manifest._reftest_dirty:
+            self.manifest.update_reftests()
+
         return self._data[item_type]
 
     def to_json(self):
+        if self.manifest._reftest_dirty:
+            self.manifest.update_reftests()
+
         reftest_nodes = {from_os_path(key): [v.to_json() for v in value]
                          for key, value in iteritems(self.reftest_nodes)}
 
@@ -391,6 +426,7 @@ class LocalChanges(object):
                                          source_files=source_files)
                 self._deleted_reftests[path].add(item)
 
+        self.manifest._reftest_dirty = True
         return self
 
 def load(tests_root, manifest):
