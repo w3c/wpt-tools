@@ -43,9 +43,6 @@ class Manifest(object):
                 for path in self.local_changes.iterdeleted():
                     if path in paths:
                         del paths[path]
-                if item_type == "reftest":
-                    for path, items in self.local_changes.iterdeletedreftests():
-                        paths[path] -= items
 
             yield item_type, paths
 
@@ -56,13 +53,10 @@ class Manifest(object):
         if item is None:
             return
 
-        is_reference = False
         if isinstance(item, RefTest):
             self.reftest_nodes[item.path].add(item)
             self.reftest_nodes_by_url[item.url] = item
-            is_reference = item.is_reference
-
-        if not is_reference:
+        else:
             self._add(item)
 
         item.manifest = self
@@ -297,13 +291,10 @@ class LocalChanges(object):
         if item is None:
             return
 
-        is_reference = False
         if isinstance(item, RefTest):
             self.reftest_nodes[item.path].add(item)
             self.reftest_nodes_by_url[item.url] = item
-            is_reference = item.is_reference
-
-        if not is_reference:
+        else:
             self._add(item)
 
         item.manifest = self.manifest
