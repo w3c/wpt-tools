@@ -76,5 +76,5 @@ def test_reftest_computation_chain():
     assert m.reftest_nodes == {'test1': {test1},
                                'test2': {test2}}
 
-    assert m._data["reftest"] == {"test2": {test2}}
-    assert m.local_changes._data["reftest"] == {}
+    assert list(m) == [("test2", {test2})]
+    assert list(m.local_changes.itertypes()) == []
