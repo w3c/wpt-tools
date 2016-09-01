@@ -37,7 +37,7 @@ def test_local_reftest_adjusted():
 
     assert m.compute_reftests({test.path: {test}, test_1.path: {test_1}}) == {test_1}
 
-    m.local_changes._deleted_reftests[test.path] = {test}
+    m.local_changes.add_deleted(test.path)
 
     assert list(m) == [(test_1.path, {test_1})]
 
