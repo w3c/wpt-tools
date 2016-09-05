@@ -1,9 +1,23 @@
 from __future__ import unicode_literals
 
-from ..lint import filter_whitelist_errors, parse_whitelist
+import os
+
+import mock
+import pytest
 import six
 
-def test_lint():
+from .. import lint as lint_mod
+from ..lint import filter_whitelist_errors, parse_whitelist, lint
+
+_dummy_repo = os.path.join(os.path.dirname(__file__), "dummy")
+
+
+def _mock_lint(name):
+    wrapped = getattr(lint_mod, name)
+    return mock.patch(lint_mod.__name__ + "." + name, wraps=wrapped)
+
+
+def test_filter_whitelist_errors():
     filtered = filter_whitelist_errors({}, '', [])
     assert filtered == []
 
@@ -49,3 +63,68 @@ CONSOLE:streams/resources/test-utils.js: 12
     data, ignored = parse_whitelist(input_buffer)
     assert data == expected_data
     assert ignored == expected_ignored
+
+
+@pytest.mark.skipif(six.PY3, reason="lint.lint doesn't support Python 3")
+def test_lint_no_files(capsys):
+    rv = lint(_dummy_repo, [], False)
+    assert rv == 0
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err == ""
+
+
+@pytest.mark.skipif(six.PY3, reason="lint.lint doesn't support Python 3")
+def test_lint_ignored_file(capsys):
+    with _mock_lint("check_path") as mocked_check_path:
+        with _mock_lint("check_file_contents") as mocked_check_file_contents:
+            rv = lint(_dummy_repo, ["broken_ignored.html"], False)
+            assert rv == 0
+            assert not mocked_check_path.called
+            assert not mocked_check_file_contents.called
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err == ""
+
+
+@pytest.mark.skipif(six.PY3, reason="lint.lint doesn't support Python 3")
+def test_lint_not_existing_file(capsys):
+    with _mock_lint("check_path") as mocked_check_path:
+        with _mock_lint("check_file_contents") as mocked_check_file_contents:
+            # really long path-linted filename
+            name = "a" * 256 + ".html"
+            rv = lint(_dummy_repo, [name], False)
+            assert rv == 0
+            assert not mocked_check_path.called
+            assert not mocked_check_file_contents.called
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err == ""
+
+
+@pytest.mark.skipif(six.PY3, reason="lint.lint doesn't support Python 3")
+def test_lint_for_realz(capsys):
+    with _mock_lint("check_path") as mocked_check_path:
+        with _mock_lint("check_file_contents") as mocked_check_file_contents:
+            rv = lint(_dummy_repo, ["broken.html"], False)
+            assert rv == 1
+            assert mocked_check_path.call_count == 1
+            assert mocked_check_file_contents.call_count == 1
+    out, err = capsys.readouterr()
+    assert out == """
+TRAILING WHITESPACE: broken.html 1 Whitespace at EOL
+There was 1 error (TRAILING WHITESPACE: 1)
+You must fix all errors; for details on how to fix them, see
+https://github.com/w3c/web-platform-tests/blob/master/docs/lint-tool.md
+
+However, instead of fixing a particular error, it's sometimes
+OK to add a line to the lint.whitelist file in the root of the
+web-platform-tests directory to make the lint tool ignore it.
+
+For example, to make the lint tool ignore all 'TRAILING WHITESPACE'
+errors in the broken.html file,
+you could add the following line to the lint.whitelist file.
+
+TRAILING WHITESPACE:broken.html
+""".lstrip()
+    assert err == ""
