@@ -157,8 +157,7 @@ class RoutesBuilder(object):
     def add_file_mount_point(self, file_url, base_path):
         assert file_url.startswith("/")
         url_base = file_url[0:file_url.rfind("/") + 1]
-        self.mountpoint_routes[file_url] = \
-            [("GET", file_url, handlers.FileHandler(base_path=base_path, url_base=url_base))]
+        self.mountpoint_routes[file_url] = [("GET", file_url, handlers.FileHandler(base_path=base_path, url_base=url_base))]
 
 
 def build_routes(aliases):
