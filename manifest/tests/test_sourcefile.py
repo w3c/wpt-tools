@@ -260,7 +260,7 @@ def test_testharness_ext(filename):
 
 
 @pytest.mark.parametrize("ext", ["htm", "html"])
-def test_testharness(ext):
+def test_reftest_node(ext):
     content = b"<link rel=match href=ref.html>"
 
     filename = "foo/test." + ext
