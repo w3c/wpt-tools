@@ -2,8 +2,6 @@ import os
 from six.moves.urllib.parse import urljoin
 from abc import ABCMeta, abstractmethod, abstractproperty
 
-from .utils import from_os_path, to_os_path
-
 
 def get_source_file(source_files, tests_root, manifest, path):
     def make_new():
@@ -68,8 +66,7 @@ class ManifestItem(object):
 
     @classmethod
     def from_json(cls, manifest, tests_root, path, obj, source_files=None):
-        source_file = get_source_file(source_files, tests_root, manifest,
-                                      to_os_path(path))
+        source_file = get_source_file(source_files, tests_root, manifest, path)
         return cls(source_file,
                    manifest=manifest)
 
@@ -94,8 +91,7 @@ class URLManifestItem(ManifestItem):
 
     @classmethod
     def from_json(cls, manifest, tests_root, path, obj, source_files=None):
-        source_file = get_source_file(source_files, tests_root, manifest,
-                                      to_os_path(path))
+        source_file = get_source_file(source_files, tests_root, manifest, path)
         url, extras = obj
         return cls(source_file,
                    url,
@@ -121,8 +117,7 @@ class TestharnessTest(URLManifestItem):
 
     @classmethod
     def from_json(cls, manifest, tests_root, path, obj, source_files=None):
-        source_file = get_source_file(source_files, tests_root, manifest,
-                                      to_os_path(path))
+        source_file = get_source_file(source_files, tests_root, manifest, path)
 
         url, extras = obj
         return cls(source_file,
@@ -162,8 +157,7 @@ class RefTestNode(URLManifestItem):
 
     @classmethod
     def from_json(cls, manifest, tests_root, path, obj, source_files=None):
-        source_file = get_source_file(source_files, tests_root, manifest,
-                                      to_os_path(path))
+        source_file = get_source_file(source_files, tests_root, manifest, path)
         url, references, extras = obj
         return cls(source_file,
                    url,
