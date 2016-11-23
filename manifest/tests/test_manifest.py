@@ -23,8 +23,6 @@ def rel_dir_file_path(draw):
     length = draw(hs.integers(min_value=1, max_value=20))
     if length == 1:
         return "a"
-    elif length == 2:
-        return "aa"
     else:
         remaining = length - 2
         mid = draw(hs.text(alphabet="a/\\", min_size=remaining, max_size=remaining))
