@@ -25,7 +25,13 @@ def rel_dir_file_path(draw):
         return "a"
     else:
         remaining = length - 2
-        mid = draw(hs.text(alphabet="a/\\", min_size=remaining, max_size=remaining))
+        if os.path.sep == "/":
+            alphabet = "a/"
+        elif os.path.sep == "\\":
+            alphabet = "a/\\"
+        else:
+            assert False, "uhhhh, this platform is weird"
+        mid = draw(hs.text(alphabet=alphabet, min_size=remaining, max_size=remaining))
         return os.path.normcase("a" + mid + "a")
 
 
@@ -111,6 +117,8 @@ def test_manifest_to_json_forwardslash():
     }
 
 
+@pytest.mark.skipif(os.path.sep != "\\",
+                    reason="Test for behaviour with backslashes in paths")
 def test_manifest_to_json_backslash():
     m = manifest.Manifest()
 
@@ -118,38 +126,20 @@ def test_manifest_to_json_backslash():
 
     assert m.update([s]) is True
 
-    if platform.system() == "Windows":
-        assert os.sep == "\\"
-        assert m.to_json() == {
-            'paths': {
-                'a/b': ('0000000000000000000000000000000000000000', 'testharness')
-            },
-            'version': 4,
-            'url_base': '/',
-            'items': {
-                'reftest': {},
-                'reftest_node': {},
-                'testharness': {
-                    'a/b': [['/a/b', {}]]
-                }
+    assert m.to_json() == {
+        'paths': {
+            'a/b': ('0000000000000000000000000000000000000000', 'testharness')
+        },
+        'version': 4,
+        'url_base': '/',
+        'items': {
+            'reftest': {},
+            'reftest_node': {},
+            'testharness': {
+                'a/b': [['/a/b', {}]]
             }
         }
-    else:
-        assert os.sep == "/"
-        assert m.to_json() == {
-            'paths': {
-                'a\\b': ('0000000000000000000000000000000000000000', 'testharness')
-            },
-            'version': 4,
-            'url_base': '/',
-            'items': {
-                'reftest': {},
-                'reftest_node': {},
-                'testharness': {
-                    'a\\b': [['/a\\b', {}]]
-                }
-            }
-        }
+    }
 
 
 def test_reftest_computation_chain():
