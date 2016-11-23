@@ -380,7 +380,7 @@ class SourceFile(object):
                 rv[1].append(TestharnessTest(self, url, timeout=self.timeout))
 
         elif self.content_is_ref_node:
-            rv = (RefTest.item_type,
+            rv = (RefTestNode.item_type,
                   [RefTestNode(self, self.url, self.references, timeout=self.timeout,
                                viewport_size=self.viewport_size, dpi=self.dpi)])
         else:
