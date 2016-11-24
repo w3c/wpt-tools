@@ -410,6 +410,11 @@ class SourceFile(object):
         return bool(self.ext in {'.xht', '.html', '.xhtml', '.htm', '.xml', '.svg'} and
                     self.spec_links)
 
+    @cached_property
+    def type(self):
+        rv, _ = self.manifest_items()
+        return rv
+
     def manifest_items(self):
         """List of manifest items corresponding to the file. There is typically one
         per test, but in the case of reftests a node may have corresponding manifest
