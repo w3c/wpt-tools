@@ -142,6 +142,26 @@ def test_manifest_to_json_backslash():
     }
 
 
+def test_manifest_from_json_backslash():
+    json_obj = {
+        'paths': {
+            'a\\b': ('0000000000000000000000000000000000000000', 'testharness')
+        },
+        'version': 4,
+        'url_base': '/',
+        'items': {
+            'reftest': {},
+            'reftest_node': {},
+            'testharness': {
+                'a\\b': [['/a/b', {}]]
+            }
+        }
+    }
+
+    with pytest.raises(ValueError):
+        manifest.Manifest.from_json("/", json_obj)
+
+
 def test_reftest_computation_chain():
     m = manifest.Manifest()
 
