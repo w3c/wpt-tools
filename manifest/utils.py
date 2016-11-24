@@ -11,9 +11,10 @@ def rel_path_to_url(rel_path, url_base="/"):
 
 
 def from_os_path(path):
-    if os.path.sep != "\\" and "\\" in path:
+    rv = path.replace(os.path.sep, "/")
+    if "\\" in rv:
         raise ValueError("path contains \\ when separator is %s" % os.path.sep)
-    return path.replace(os.path.sep, "/")
+    return rv
 
 
 def to_os_path(path):
