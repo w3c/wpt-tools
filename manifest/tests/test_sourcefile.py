@@ -401,5 +401,5 @@ def test_no_parse():
     ("a\\b", "a\\b")
 ])
 def test_relpath_normalized(input, expected):
-    s = create(input, "")
+    s = create(input, b"")
     assert s.rel_path == expected
