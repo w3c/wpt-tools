@@ -413,3 +413,40 @@ def test_css_support_file(filename, css_mode, expect_error):
         ]
     else:
         assert errors == []
+
+
+@pytest.mark.parametrize("filename", [
+    "foo.worker.js",
+    "foo.any.js",
+])
+@pytest.mark.parametrize("input,error", [
+    (b"""//META: foo=bar\n""", None),
+    (b"""// META: foo=bar\n""", None),
+    (b"""//  META: foo=bar\n""", None),
+    (b"""\n// META: foo=bar\n""", (2, "STRAY-METADATA")),
+    (b""" // META: foo=bar\n""", (1, "INDENTED-METADATA")),
+    (b"""// META: foo=bar\n// META: baz=quux\n""", None),
+    (b"""// META: foo=bar\n\n// META: baz=quux\n""", (3, "STRAY-METADATA")),
+    (b"""// META: foo=bar\n// Start of the test\n// META: baz=quux\n""", (3, "STRAY-METADATA")),
+    (b"""// META:\n""", (1, "BROKEN-METADATA")),
+    (b"""// META: foobar\n""", (1, "BROKEN-METADATA")),
+])
+def test_script_metadata(filename, input, error):
+    errors = check_file_contents("", filename, six.BytesIO(input), False)
+    check_errors(errors)
+
+    if error is not None:
+        line, kind = error
+        messages = {
+            "STRAY-METADATA": "Metadata comments should start the file",
+            "INDENTED-METADATA": "Metadata comments should start the line",
+            "BROKEN-METADATA": "Metadata comment is not formatted correctly",
+        }
+        assert errors == [
+            (kind,
+             messages[kind],
+             filename,
+             line),
+        ]
+    else:
+        assert errors == []
