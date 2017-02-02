@@ -2,7 +2,8 @@ import os
 
 import pytest
 
-from ..sourcefile import SourceFile
+from six import BytesIO
+from ..sourcefile import SourceFile, read_script_metadata
 
 def create(filename, contents=b""):
     assert isinstance(contents, bytes)
@@ -124,7 +125,34 @@ def test_worker():
 
     assert not s.content_is_testharness
 
-    assert items(s) == [("testharness", "/html/test.worker.html")]
+    item_type, items = s.manifest_items()
+    assert item_type == "testharness"
+
+    expected_urls = [
+        "/html/test.worker.html",
+    ]
+    assert len(items) == len(expected_urls)
+
+    for item, url in zip(items, expected_urls):
+        assert item.url == url
+        assert item.timeout is None
+
+
+def test_worker_long_timeout():
+    contents = b"""// META: timeout=long
+importScripts('/resources/testharness.js')
+test()"""
+
+    metadata = read_script_metadata(BytesIO(contents))
+
+    s = create("html/test.worker.js", contents=contents)
+    assert s.name_is_worker
+
+    item_type, items = s.manifest_items()
+    assert item_type == "testharness"
+
+    for item in items:
+        assert item.timeout == "long"
 
 
 def test_multi_global():
@@ -138,10 +166,35 @@ def test_multi_global():
 
     assert not s.content_is_testharness
 
-    assert items(s) == [
-        ("testharness", "/html/test.any.html"),
-        ("testharness", "/html/test.any.worker.html"),
+    item_type, items = s.manifest_items()
+    assert item_type == "testharness"
+
+    expected_urls = [
+        "/html/test.any.html",
+        "/html/test.any.worker.html",
     ]
+    assert len(items) == len(expected_urls)
+
+    for item, url in zip(items, expected_urls):
+        assert item.url == url
+        assert item.timeout is None
+
+
+def test_multi_global_long_timeout():
+    contents = b"""// META: timeout=long
+importScripts('/resources/testharness.js')
+test()"""
+
+    metadata = read_script_metadata(BytesIO(contents))
+
+    s = create("html/test.any.js", contents=contents)
+    assert s.name_is_multi_global
+
+    item_type, items = s.manifest_items()
+    assert item_type == "testharness"
+
+    for item in items:
+        assert item.timeout == "long"
 
 
 @pytest.mark.parametrize("ext", ["htm", "html"])
