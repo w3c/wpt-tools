@@ -171,8 +171,7 @@ def test_lint_passing_and_failing(capsys):
 def test_get_git_paths():
     with mock.patch('subprocess.check_output',
                     return_value=(u'a\nb\nc\nd\n\u00E9'.encode(
-                        sys.getfilesystemencoding()))
-    ) as m:
+                        sys.getfilesystemencoding()))) as m:
         got = list(all_git_paths('foo/bar'))
         m.assert_called_once_with(["git", "ls-tree", "-r", "--name-only", "HEAD"],
                                   cwd='foo/bar')
