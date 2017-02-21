@@ -38,7 +38,7 @@ def all_git_paths(repo_root):
     command_line = ["git", "ls-tree", "-r", "--name-only", "HEAD"]
     output = subprocess.check_output(command_line, cwd=repo_root)
     for item in output.split(b"\n"):
-        yield item.decode('utf-8')
+        yield item.decode(sys.getfilesystemencoding())
 
 def all_filesystem_paths(repo_root):
     path_filter = PathFilter(repo_root, extras=[".git/*"])
