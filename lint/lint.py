@@ -160,7 +160,7 @@ class CRRegexp(Regexp):
 class SetTimeoutRegexp(Regexp):
     pattern = b"setTimeout\s*\("
     error = "SET TIMEOUT"
-    file_extensions = [".html", ".htm", ".js", ".xht", ".html", ".svg"]
+    file_extensions = [".html", ".htm", ".js", ".xht", ".xhtml", ".svg"]
     description = "setTimeout used; step_timeout should typically be used instead"
 
 class W3CTestOrgRegexp(Regexp):
