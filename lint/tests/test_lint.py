@@ -1,13 +1,14 @@
 from __future__ import unicode_literals
 
 import os
+import sys
 
 import mock
 import pytest
 import six
 
 from .. import lint as lint_mod
-from ..lint import filter_whitelist_errors, parse_whitelist, lint
+from ..lint import filter_whitelist_errors, parse_whitelist, lint, all_git_paths
 
 _dummy_repo = os.path.join(os.path.dirname(__file__), "dummy")
 
@@ -165,3 +166,15 @@ def test_lint_passing_and_failing(capsys):
     assert "broken.html 1 " in out
     assert "okay.html" not in out
     assert err == ""
+
+
+def test_get_git_paths():
+    with mock.patch(
+            'subprocess.check_output',
+            return_value=(u'a\nb\nc\nd\n\u00E9'.encode(
+                sys.getfilesystemencoding()))
+    ) as m:
+        got = list(all_git_paths('foo/bar'))
+        m.assert_called_once_with(["git", "ls-tree", "-r", "--name-only", "HEAD"],
+                                  cwd='foo/bar')
+        assert got == ['a', 'b', 'c', 'd', '\u00E9']
