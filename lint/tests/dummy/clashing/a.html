@@ -1,0 +1,9 @@
+<!doctype html>
+<title>Basic document.body test</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<body>
+<script>
+  assert_equals(document.body, document.getElementsByTagName("body")[0])
+  done()
+</script>

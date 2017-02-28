@@ -207,6 +207,27 @@ def check_parsed(repo_root, path, f, css_mode):
             not source_file.name_is_reference):
             return [("SUPPORT-WRONG-DIR", "Support file not in support directory", path, None)]
 
+    if source_file.type not in {"conformancechecker", "support"}:
+        dirname, basename = os.path.split(path)
+        root, ext = os.path.splitext(basename)
+        real_dirname = os.path.join(repo_root, dirname)
+        if os.path.isdir(real_dirname):
+            for f in os.listdir(real_dirname):
+                if f == basename:
+                    continue
+                f_root, f_ext = os.path.splitext(f)
+                if f_root != root:
+                    continue
+                # with basenames different and the same root, exts much differ
+                assert f_ext != ext
+                f_path = os.path.join(dirname, f)
+                f_source_file = SourceFile(repo_root, f_path, "/")
+                if f_source_file.type not in {"conformancechecker", "support"}:
+                    errors.append(("CLASHING-TEST-FILENAME",
+                                   "%s and %s have filenames differing only in extensions" % (path, f_path),
+                                   path,
+                                   None))
+
     if source_file.name_is_non_test or source_file.name_is_manual:
         return []
 
