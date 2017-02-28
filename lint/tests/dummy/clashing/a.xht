@@ -1,0 +1,13 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Basic document.body test</title>
+    <script src="/resources/testharness.js"></script>
+    <script src="/resources/testharnessreport.js"></script>
+  </head>
+  <body>
+    <script>
+      assert_equals(document.body, document.getElementsByTagName("body")[0])
+      done()
+    </script>
+  </body>
+</html>

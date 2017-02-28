@@ -221,6 +221,20 @@ def test_ref_absolute_url(capsys):
     assert err == ""
 
 
+def test_clashing_path(capsys):
+    with _mock_lint("check_path") as mocked_check_path:
+        with _mock_lint("check_file_contents") as mocked_check_file_contents:
+            rv = lint(_dummy_repo, ["clashing/a.html", "clashing/a.xht"], False, False)
+            assert rv == 2
+            assert mocked_check_path.call_count == 2
+            assert mocked_check_file_contents.call_count == 2
+    out, err = capsys.readouterr()
+    assert "CLASHING-TEST-FILENAME" in out
+    assert "clashing/a.html" in out
+    assert "clashing/a.xht" in out
+    assert err == ""
+
+
 def test_lint_passing_and_failing(capsys):
     with _mock_lint("check_path") as mocked_check_path:
         with _mock_lint("check_file_contents") as mocked_check_file_contents:
