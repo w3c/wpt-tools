@@ -21,13 +21,16 @@ def _mock_lint(name, **kwargs):
 
 def test_filter_whitelist_errors():
     whitelist = {
-        'svg/*': {
-            'CONSOLE': {12},
-            'INDENT TABS': {None}
+        'CONSOLE': {
+            'svg/*': {12}
+        },
+        'INDENT TABS': {
+            'svg/*': {None}
         }
     }
     # parse_whitelist normalises the case/path of the match string so need to do the same
-    whitelist = {os.path.normcase(p): e for p, e in whitelist.items()}
+    whitelist = {e: {os.path.normcase(k): v for k, v in p.items()}
+                 for e, p in whitelist.items()}
     # paths passed into filter_whitelist_errors are always Unix style
     filteredfile = 'svg/test.html'
     unfilteredfile = 'html/test.html'
@@ -71,25 +74,24 @@ CONSOLE:streams/resources/test-utils.js: 12
 """)
 
     expected_data = {
-        '.gitmodules': {
-            'INDENT TABS': {None},
+        'INDENT TABS': {
+            '.gitmodules': {None},
+            'app-uri/*': {None},
+            'svg/*': {None},
         },
-        'app-uri/*': {
-            'TRAILING WHITESPACE': {None},
-            'INDENT TABS': {None},
+        'TRAILING WHITESPACE': {
+            'app-uri/*': {None},
         },
-        'streams/resources/test-utils.js': {
-            'CONSOLE': {12},
-            'CR AT EOL': {None},
+        'CONSOLE': {
+            'streams/resources/test-utils.js': {12},
         },
-        'svg/*': {
-            'INDENT TABS': {None},
-        },
-        'svg/import/*': {
-            'CR AT EOL': {None},
+        'CR AT EOL': {
+            'streams/resources/test-utils.js': {None},
+            'svg/import/*': {None},
         },
     }
-    expected_data = {os.path.normcase(p): e for p, e in expected_data.items()}
+    expected_data = {e: {os.path.normcase(k): v for k, v in p.items()}
+                     for e, p in expected_data.items()}
     expected_ignored = {os.path.normcase(x) for x in {"*.pdf", "resources/*"}}
     data, ignored = parse_whitelist(input_buffer)
     assert data == expected_data
