@@ -64,6 +64,7 @@ def _all_files_equal(paths):
     if any(os.path.getsize(path) != size for path in paths):
         return False
 
+    # Chunk this to avoid eating up memory and file descriptors
     bufsize = 1024*8
     groupsize = 8
     with open(first, "rb") as first_f:
