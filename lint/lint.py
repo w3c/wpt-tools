@@ -143,11 +143,11 @@ def check_css_globally_unique(repo_root, paths, css_mode):
         # we're within css or in css_mode after all that
         source_file = SourceFile(repo_root, path, "/")
         if source_file.name_is_non_test:
+            # If we're name_is_non_test for a reason apart from support, ignore it
             offset = path.find("/support/")
             if offset == -1:
                 continue
 
-            # If we're name_is_non_test for a reason apart from support, ignore it
             parts = source_file.dir_path.split(os.path.sep)
             if parts[0] in source_file.root_dir_non_test:
                 continue
