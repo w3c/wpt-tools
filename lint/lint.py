@@ -61,13 +61,9 @@ def _all_files_equal(paths):
     bufsize = 1024*8
     groupsize = 8
     with open(first, "rb") as first_f:
-        it = iter(range(0, len(paths), groupsize))
-        start = next(it)
-        while start is not None:
+        for start in range(0, len(paths), groupsize):
+            path_group = paths[start:start+groupsize]
             first_f.seek(0)
-            end = next(it, None)
-            path_group = paths[start:end]
-            start = end
             try:
                 files = [open(x, "rb") for x in path_group]
                 for _ in range(0, size, bufsize):
