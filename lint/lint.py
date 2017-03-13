@@ -65,8 +65,8 @@ def _all_files_equal(paths):
         return False
 
     # Chunk this to avoid eating up memory and file descriptors
-    bufsize = 1024*8
-    groupsize = 8
+    bufsize = 4096*4  # 16KB, a "reasonable" number of disk sectors
+    groupsize = 8  # Hypothesised to be large enough in the common case that everything fits in one group
     with open(first, "rb") as first_f:
         for start in range(0, len(paths), groupsize):
             path_group = paths[start:start+groupsize]
