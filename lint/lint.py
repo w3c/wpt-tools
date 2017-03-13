@@ -133,9 +133,10 @@ def check_css_globally_unique(repo_root, paths, css_mode):
     support_files = defaultdict(set)
 
     for path in paths:
+        if os.name == "nt":
+            path = path.replace("\\", "/")
+
         if not css_mode:
-            if os.name == "nt":
-                path = path.replace("\\", "/")
             if not path.startswith("css/"):
                 continue
 
