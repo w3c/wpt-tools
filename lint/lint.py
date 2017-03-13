@@ -154,8 +154,8 @@ def check_css_globally_unique(repo_root, paths, css_mode):
             elif any(item in source_file.dir_non_test - {"support"} for item in parts):
                 continue
             else:
-                for black_path in source_file.dir_path_non_test:
-                    if parts[:len(path)] == list(black_path):
+                for non_test_path in source_file.dir_path_non_test:
+                    if parts[:len(path)] == list(non_test_path):
                         continue
 
             name = path[offset+1:]
